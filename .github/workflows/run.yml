@@ -1,0 +1,29 @@
+name: 美团抢券
+
+on:
+  schedule:
+    # 每天 10:55、16:55、20:55（北京时间）启动，留几分钟预热
+    - cron: '55 2,8,12 * * *'  # UTC时间，对应北京时间 10:55、16:55、20:55
+  workflow_dispatch:  # 允许手动点击运行
+
+jobs:
+  grab:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v3
+        
+      - name: 安装 Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+          
+      - name: 安装依赖
+        run: pip install requests
+        
+      - name: 运行抢券脚本
+        env:
+          MEITUAN_COOKIE: ${{ secrets.MEITUAN_COOKIE }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: python main.py
